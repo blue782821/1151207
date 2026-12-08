@@ -1,1 +1,354 @@
-大家好，我是blue
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聖嬰現象：太平洋的一場翹翹板</title>
+<style>
+  :root{
+    --bg:#0b1724; --panel:#112233; --line:#1f3a52; --text:#e6eef5; --muted:#8fa6ba;
+    --warm:#ff6b57; --cold:#3fc1c9; --accent:#ffd166;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.75}
+  main{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.25;margin:24px 0 8px}
+  h2{font-size:24px;margin:56px 0 12px}
+  h3{font-size:18px;margin:0 0 6px}
+  p{margin:0 0 14px}
+  .lead{font-size:18px;color:var(--muted)}
+  .muted{color:var(--muted);font-size:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+
+  /* 切換按鈕 */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .tabs button{font:inherit;font-size:16px;padding:10px 18px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--text);transition:.2s}
+  .tabs button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .tabs button:hover{border-color:var(--muted)}
+
+  svg#ocean{width:100%;height:auto;display:block;border-radius:14px;background:#0e2033}
+  svg text{font-family:inherit}
+  .flow{stroke-dasharray:10 12;animation:dash linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-44}}
+
+  .state-info{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:14px}
+  .state-info .card{padding:14px 16px}
+  .state-info b{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:2px}
+
+  /* ONI 滑桿 */
+  .oni-box{display:grid;gap:18px;grid-template-columns:1fr;align-items:center}
+  input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+  .oni-value{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
+  .oni-label{font-size:22px;font-weight:700}
+  .scale{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:6px}
+  .scale span{flex:1}
+
+  /* 歷史長條圖 */
+  .bars{display:flex;flex-direction:column;gap:10px}
+  .bar-row{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-size:15px}
+  .bar-track{position:relative;height:26px}
+  .bar-track::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px dashed var(--muted)}
+  .bar{position:absolute;top:0;height:100%;border-radius:4px;display:flex;align-items:center;
+    font-size:13px;font-weight:600;padding:0 8px;color:#0b1724;white-space:nowrap}
+
+  .recap li{margin-bottom:8px}
+  footer{margin-top:56px;font-size:13px;color:var(--muted)}
+  a{color:var(--cold)}
+</style>
+</head>
+<body>
+<main>
+
+<p class="muted">自學筆記 · 互動解說</p>
+<h1>聖嬰現象：<br>太平洋的一場翹翹板</h1>
+<p class="lead">赤道太平洋的海水一變暖，全世界的天氣都跟著亂。先看圖，切換三種狀態，就能看懂它在幹嘛。</p>
+
+<!-- ① 互動圖 -->
+<h2>① 切換看看：正常年、聖嬰、反聖嬰</h2>
+<p>下面是沿著赤道切開的太平洋剖面。左邊是印尼、澳洲（西太平洋），右邊是秘魯、南美（東太平洋）。</p>
+
+<div class="tabs" role="group" aria-label="切換狀態">
+  <button data-state="normal" aria-pressed="true">正常年</button>
+  <button data-state="nino" aria-pressed="false">聖嬰 El Niño</button>
+  <button data-state="nina" aria-pressed="false">反聖嬰 La Niña</button>
+</div>
+
+<svg id="ocean" viewBox="0 0 1000 520" role="img" aria-label="赤道太平洋剖面示意圖">
+  <defs>
+    <linearGradient id="sea" x1="0" x2="1" y1="0" y2="0">
+      <stop id="s0" offset="0" stop-color="#ff6b57"/>
+      <stop id="s1" offset="0.4" stop-color="#ff9a5a"/>
+      <stop id="s2" offset="0.6" stop-color="#3fc1c9"/>
+      <stop offset="1" stop-color="#2a8fa8"/>
+    </linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14405e"/><stop offset="1" stop-color="#0a2236"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/>
+    </marker>
+    <marker id="arrowY" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#ffd166"/>
+    </marker>
+  </defs>
+
+  <!-- 深海 -->
+  <rect x="0" y="220" width="1000" height="300" fill="url(#deep)"/>
+  <!-- 溫水層（海面到斜溫層） -->
+  <path id="warmLayer" fill="url(#sea)" opacity=".9"/>
+  <!-- 斜溫層 -->
+  <path id="thermo" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>
+  <text id="thermoLabel" font-size="15" fill="#cfe3f2">斜溫層（暖水與冷水的分界）</text>
+
+  <!-- 湧升流 -->
+  <g id="upwell">
+    <line x1="850" y1="460" x2="850" y2="240" stroke="#9ff3f8" stroke-width="3" marker-end="url(#arrow)" class="flow" style="animation-duration:1.6s"/>
+    <line x1="810" y1="470" x2="810" y2="250" stroke="#9ff3f8" stroke-width="3" marker-end="url(#arrow)" class="flow" style="animation-duration:1.9s"/>
+    <text x="700" y="490" font-size="15" fill="#9ff3f8">湧升流：深層冷水往上冒</text>
+  </g>
+
+  <!-- 大氣環流（沃克環流） -->
+  <path id="walker" fill="none" stroke="#ffd166" stroke-width="3" stroke-linejoin="round" class="flow" style="animation-duration:2s"/>
+  <path id="walkerW" fill="none" stroke="#ffd166" stroke-width="3" stroke-linejoin="round" class="flow" style="animation-duration:2s"/>
+
+  <!-- 信風箭頭 -->
+  <g id="winds"></g>
+  <text id="windLabel" x="700" y="165" font-size="15" fill="#ffffff" text-anchor="middle">信風</text>
+
+  <!-- 對流雲 + 雨 -->
+  <g id="cloud">
+    <ellipse cx="0" cy="0" rx="70" ry="28" fill="#dfe8ef"/>
+    <ellipse cx="-40" cy="8" rx="44" ry="22" fill="#cdd8e1"/>
+    <ellipse cx="40" cy="8" rx="44" ry="22" fill="#cdd8e1"/>
+    <ellipse cx="0" cy="-22" rx="40" ry="24" fill="#eef3f7"/>
+    <g id="rain" stroke="#8fd3ff" stroke-width="2"></g>
+    <text x="0" y="-56" font-size="15" fill="#ffffff" text-anchor="middle">旺盛對流、大雨</text>
+  </g>
+
+  <!-- 陸地 -->
+  <path d="M0 150 Q40 140 90 165 L95 520 L0 520 Z" fill="#3c5a3a"/>
+  <path d="M1000 120 Q950 130 905 170 L900 520 L1000 520 Z" fill="#6b5a3a"/>
+  <text x="10" y="135" font-size="16" fill="#ffffff">印尼／澳洲</text>
+  <text x="990" y="108" font-size="16" fill="#ffffff" text-anchor="end">秘魯／南美</text>
+
+  <!-- 海面 -->
+  <line x1="90" y1="220" x2="905" y2="220" stroke="#ffffff" stroke-opacity=".35"/>
+  <text id="poolLabel" font-size="17" font-weight="700" fill="#0b1724" text-anchor="middle">暖水池</text>
+</svg>
+<p class="muted">示意圖，比例非真實。黃線是大氣環流（沃克環流），白色虛線是斜溫層。</p>
+
+<div class="state-info">
+  <div class="card"><b>信風</b><span id="i-wind"></span></div>
+  <div class="card"><b>暖水在哪</b><span id="i-warm"></span></div>
+  <div class="card"><b>西太平洋（印尼、澳洲）</b><span id="i-west"></span></div>
+  <div class="card"><b>東太平洋（秘魯）</b><span id="i-east"></span></div>
+</div>
+
+<!-- ② 白話比喻 -->
+<h2>② 用一句話記住</h2>
+<div class="card">
+  <p>把赤道太平洋想成一個<b>浴缸</b>，信風是一直從東往西吹的<b>電風扇</b>。</p>
+  <p>平常電風扇把表面的熱水吹到西邊（印尼那頭堆高），東邊（秘魯）的熱水被吹走，底下冷水就冒上來。</p>
+  <p><b>聖嬰</b>＝電風扇變弱 → 熱水流回東邊 → 下雨的地方也跟著搬家。<br>
+     <b>反聖嬰</b>＝電風扇開更強 → 熱水更往西堆、東邊更冷。</p>
+  <p class="muted" style="margin:0">而且這兩件事會互相加強：海水變暖讓信風更弱，信風更弱又讓海水更暖。這個循環叫「Bjerknes 回饋」。</p>
+</div>
+
+<div class="grid" style="margin-top:14px">
+  <div class="card">
+    <h3>名字怎麼來的</h3>
+    <p style="margin:0">秘魯漁民發現每隔幾年，<b>耶誕節前後</b>海水會變暖、魚變少，就叫它 El Niño（西班牙文「小男孩」，指聖嬰耶穌）。反過來的冷期後來被叫 La Niña（小女孩）。</p>
+  </div>
+  <div class="card">
+    <h3>多久來一次</h3>
+    <p style="margin:0">不規律，大約 <b>2～7 年</b>一次，通常在北半球冬天達到最強，一次持續 9～12 個月左右，有的會拖到 2 年。</p>
+  </div>
+  <div class="card">
+    <h3>正式名稱</h3>
+    <p style="margin:0">海洋跟大氣是綁在一起的，所以科學家合稱 <b>ENSO</b>（El Niño–Southern Oscillation，聖嬰－南方振盪）。</p>
+  </div>
+</div>
+
+<!-- ③ ONI -->
+<h2>③ 怎麼判定「現在是聖嬰」？</h2>
+<p>看赤道中東太平洋一塊叫 <b>Niño 3.4</b> 的海域（南北緯 5 度、西經 170～120 度）的海溫，比常年平均高或低多少。美國 NOAA 用的指標叫 <b>ONI</b>：連續 3 個月平均的海溫偏差。</p>
+<div class="card oni-box">
+  <div>
+    <label for="oni" class="muted">拖拉看看：Niño 3.4 海溫偏差（°C）</label>
+    <input type="range" id="oni" min="-2.5" max="3" step="0.1" value="0">
+    <div class="scale" aria-hidden="true">
+      <span style="background:#1f6fa8"></span><span style="background:#3fc1c9"></span><span style="background:#8fa6ba"></span>
+      <span style="background:#ffb36b"></span><span style="background:#ff6b57"></span><span style="background:#d63a3a"></span>
+    </div>
+  </div>
+  <div style="display:flex;gap:24px;align-items:baseline;flex-wrap:wrap">
+    <span class="oni-value" id="oniVal">+0.0°C</span>
+    <span class="oni-label" id="oniLabel">中性</span>
+  </div>
+  <p class="muted" id="oniNote" style="margin:0"></p>
+</div>
+<p class="muted">判定規則：ONI ≥ +0.5°C 且連續 5 期（重疊的 3 個月平均）以上算聖嬰；≤ −0.5°C 算反聖嬰。「弱／中／強／非常強」以 0.5／1.0／1.5／2.0 分級，是常見的慣用分法，不是官方定義。</p>
+
+<!-- ④ 歷史 -->
+<h2>④ 近幾十年最兇的幾次</h2>
+<p>ONI 峰值（約略值，來源 NOAA ONI 表）。往右是聖嬰、往左是反聖嬰。</p>
+<div class="card bars" id="bars"></div>
+
+<!-- ⑤ 影響 -->
+<h2>⑤ 會影響到哪裡？</h2>
+<div class="grid">
+  <div class="card">
+    <h3>🌧️ 秘魯、厄瓜多</h3>
+    <p style="margin:0">聖嬰時大雨、洪水、土石流；冷水湧升變弱，鯷魚漁獲大減。</p>
+  </div>
+  <div class="card">
+    <h3>🔥 印尼、澳洲</h3>
+    <p style="margin:0">聖嬰時偏乾，容易乾旱和森林大火（1997～98 年印尼大火就是例子）。</p>
+  </div>
+  <div class="card">
+    <h3>🌡️ 全球氣溫</h3>
+    <p style="margin:0">大量熱從海洋釋放到大氣，聖嬰隔年常出現創紀錄高溫，例如 2016、2024 年。</p>
+  </div>
+  <div class="card">
+    <h3>🇹🇼 台灣</h3>
+    <p style="margin:0">聖嬰年的冬天到隔年春天，台灣降雨常<b>偏多</b>；夏秋的颱風生成位置偏東南、壽命較長。反聖嬰年冬春則較容易<b>偏乾</b>，春雨不足時要注意缺水。只是「機率提高」，不是每次都一樣。</p>
+  </div>
+</div>
+
+<!-- ⑥ 重點 -->
+<h2>⑥ 三十秒複習</h2>
+<div class="card">
+  <ol class="recap" style="margin:0;padding-left:20px">
+    <li>主角：赤道太平洋的<b>海溫</b>＋<b>信風</b>，兩個互相拉扯。</li>
+    <li>聖嬰：信風弱、暖水跑到<b>東邊</b>、秘魯下大雨、印尼澳洲乾。</li>
+    <li>反聖嬰：信風強、暖水更往<b>西邊</b>堆、東邊更冷。</li>
+    <li>判定看 <b>Niño 3.4</b> 的 ONI：≥ +0.5°C 聖嬰、≤ −0.5°C 反聖嬰。</li>
+    <li>大約 2～7 年一次，冬天最強；對台灣最明顯的是<b>冬春雨量</b>。</li>
+  </ol>
+</div>
+
+<footer>
+  參考：NOAA Climate Prediction Center ONI 表與 ENSO 說明、中央氣象署 ENSO 相關說明。數字為約略值，以官方最新資料為準。
+</footer>
+</main>
+
+<script>
+// ---------- 三種狀態的參數 ----------
+const STATES = {
+  normal:{ tL:400, tR:265, warm:.42, cloudX:190, wind:1,  rain:1,   up:1,   walker:1, walkerW:0, poolX:250,
+    info:{wind:"正常強度，由東往西吹", warm:"被吹到西太平洋堆成「暖水池」",
+          west:"溫暖潮濕、多雨", east:"冷水湧升、養分多，漁獲豐富、偏乾"} },
+  nino:{ tL:345, tR:330, warm:.82, cloudX:560, wind:.3, rain:1.2, up:.15, walker:.55, walkerW:1, poolX:560,
+    info:{wind:"明顯變弱，有時甚至吹西風", warm:"暖水往東流回中東太平洋",
+          west:"降雨區跑掉 → 乾旱、森林火災", east:"湧升流被壓住 → 海水變暖、大雨、漁獲減少"} },
+  nina:{ tL:425, tR:245, warm:.3, cloudX:150, wind:1.6, rain:1.4, up:1.3, walker:1, walkerW:0, poolX:190,
+    info:{wind:"比平常更強", warm:"更集中、更往西擠",
+          west:"雨更多，容易淹水", east:"冷水湧升更旺，海溫比平常更低、更乾"} }
+};
+const KEYS = ["tL","tR","warm","cloudX","wind","rain","up","walker","walkerW","poolX"];
+let cur = {...STATES.normal};
+const $ = id => document.getElementById(id);
+const X0 = 90, X1 = 905, SURF = 220;
+
+function render(p){
+  // 溫水層與斜溫層（中間略微下彎）
+  const mid = (p.tL + p.tR)/2 + 10;
+  $("warmLayer").setAttribute("d",`M${X0} ${SURF} L${X1} ${SURF} L${X1} ${p.tR} Q500 ${mid} ${X0} ${p.tL} Z`);
+  $("thermo").setAttribute("d",`M${X0} ${p.tL} Q500 ${mid} ${X1} ${p.tR}`);
+  $("thermoLabel").setAttribute("x", 330); $("thermoLabel").setAttribute("y", (p.tL+p.tR)/2 + 40);
+
+  // 暖水範圍（漸層）
+  $("s1").setAttribute("offset", Math.max(.05, p.warm - .15));
+  $("s2").setAttribute("offset", Math.min(.98, p.warm + .1));
+  $("poolLabel").setAttribute("x", p.poolX); $("poolLabel").setAttribute("y", 260);
+
+  // 湧升流
+  $("upwell").setAttribute("opacity", Math.min(1, p.up));
+
+  // 對流雲
+  $("cloud").setAttribute("transform", `translate(${p.cloudX} 110)`);
+  const rain = $("rain"); rain.innerHTML = "";
+  const n = Math.round(6 * p.rain);
+  for(let i=0;i<n;i++){
+    const x = -55 + i * (110/(Math.max(n-1,1)));
+    rain.insertAdjacentHTML("beforeend",`<line x1="${x}" y1="30" x2="${x-8}" y2="${60+ (i%2)*12}"/>`);
+  }
+
+  // 沃克環流：在雲下上升、在東邊下沉；聖嬰時另一圈在西邊下沉
+  const cx = p.cloudX;
+  $("walker").setAttribute("d",`M870 200 L${cx+20} 200 L${cx+20} 60 L870 60 Z`);
+  $("walker").setAttribute("opacity", p.walker);
+  $("walkerW").setAttribute("d",`M120 200 L${cx-20} 200 L${cx-20} 60 L120 60 Z`);
+  $("walkerW").setAttribute("opacity", p.walkerW);
+
+  // 信風箭頭（往西）
+  const g = $("winds"); g.innerHTML = "";
+  const len = 70 * p.wind;
+  [330,470,610,750].forEach(x=>{
+    g.insertAdjacentHTML("beforeend",
+      `<line x1="${x+len/2}" y1="190" x2="${x-len/2}" y2="190" stroke="#fff" stroke-width="${2+p.wind*1.5}" opacity="${Math.min(1,.25+p.wind*.6)}" marker-end="url(#arrow)"/>`);
+  });
+  $("windLabel").setAttribute("opacity", Math.min(1,.3+p.wind*.6));
+}
+
+function setInfo(s){
+  const i = STATES[s].info;
+  $("i-wind").textContent = i.wind; $("i-warm").textContent = i.warm;
+  $("i-west").textContent = i.west; $("i-east").textContent = i.east;
+}
+
+let anim;
+function go(s){
+  const from = {...cur}, to = STATES[s], t0 = performance.now(), D = 900;
+  cancelAnimationFrame(anim);
+  const ease = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+  (function step(now){
+    const k = ease(Math.min(1,(now-t0)/D));
+    KEYS.forEach(key => cur[key] = from[key] + (to[key]-from[key])*k);
+    render(cur);
+    if(k<1) anim = requestAnimationFrame(step);
+  })(t0);
+  setInfo(s);
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.state===s));
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.state)));
+render(cur); setInfo("normal");
+
+// ---------- ONI 滑桿 ----------
+function classify(v){
+  if(v>=2)   return ["非常強聖嬰","#d63a3a","像 1997～98、2015～16 那種等級，全球天氣大亂。"];
+  if(v>=1.5) return ["強聖嬰","#ff6b57","影響明顯，各國氣象單位會密集發布展望。"];
+  if(v>=1)   return ["中等聖嬰","#ff8f5f","有感，但各地影響不一定都出現。"];
+  if(v>=.5)  return ["弱聖嬰","#ffb36b","剛跨過門檻，要連續維持 5 期才會正式算一次聖嬰事件。"];
+  if(v>-.5)  return ["中性","#8fa6ba","正常狀態，偏差在 ±0.5°C 以內。"];
+  if(v>-1)   return ["弱反聖嬰","#7fd6dc","剛跨過門檻。"];
+  if(v>-1.5) return ["中等反聖嬰","#3fc1c9","東太平洋偏冷明顯。"];
+  return ["強反聖嬰","#1f6fa8","像 1988～89、2010～11 那種等級。"];
+}
+const oni = $("oni");
+function updOni(){
+  const v = parseFloat(oni.value);
+  const [label,color,note] = classify(v);
+  $("oniVal").textContent = (v>0?"+":v<0?"−":"+") + Math.abs(v).toFixed(1) + "°C";
+  $("oniVal").style.color = color; $("oniLabel").textContent = label; $("oniLabel").style.color = color;
+  $("oniNote").textContent = note;
+}
+oni.addEventListener("input", updOni); updOni();
+
+// ---------- 歷史長條 ----------
+const EVENTS = [
+  ["1982～83", 2.2], ["1988～89", -1.8], ["1997～98", 2.4], ["1999～2000", -1.7],
+  ["2010～11", -1.6], ["2015～16", 2.6], ["2023～24", 2.0]
+];
+const MAX = 3;
+$("bars").innerHTML = EVENTS.map(([y,v])=>{
+  const w = Math.abs(v)/MAX*50;
+  const pos = v>0 ? `left:50%;width:${w}%;background:var(--warm)` : `right:50%;width:${w}%;background:var(--cold);justify-content:flex-end`;
+  return `<div class="bar-row"><span>${y}</span><div class="bar-track"><div class="bar" style="${pos}">${v>0?"+":"−"}${Math.abs(v)}</div></div></div>`;
+}).join("");
+</script>
+</body>
+</html>
